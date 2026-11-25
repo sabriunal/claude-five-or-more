@@ -145,8 +145,7 @@ private class GameWindow : ApplicationWindow
         if (window_maximized || window_tiled)
             return;
 
-        window_width = allocation.width;
-        window_height = allocation.height;
+        get_size (out window_width, out window_height);
     }
 
     internal inline void on_shutdown ()
