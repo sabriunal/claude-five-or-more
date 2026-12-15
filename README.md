@@ -1,5 +1,13 @@
 # Five or More (GTK 4)
 
+**WARNING: Do not publish!**
+
+> This is a 100% (Claude Code) port of GNOME Four-in-a-row. Not intended to be published on any software store. 
+
+![Screenshot](https://raw.githubusercontent.com/sabriunal/claude-four-in-a-row/0779913b8daafc3e05fbdc5fd71bfd7d7fa12779/data/screenshot.png)
+
+---
+
 An unofficial GTK 4 and libadwaita port of GNOME Five or More, a game
 where you align five or more objects of the same color to make them
 disappear.
