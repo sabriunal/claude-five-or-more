@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.gnome.five-or-more
-Exec=@bindir@/five-or-more --gapplication-service

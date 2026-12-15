@@ -29,8 +29,6 @@ private class View : DrawingArea
 
     private Game? game = null;
     private ThemeRenderer? theme = null;
-    private StyleContext cs;
-    private CssProvider provider;
 
     private Gdk.Rectangle board_rectangle;
 
@@ -50,31 +48,23 @@ private class View : DrawingArea
     private int animation_state;
     private uint animation_id;
 
-    private EventControllerKey key_controller;          // for keeping in memory
-    private GestureMultiPress click_controller;         // for keeping in memory
-
     internal const string default_background_color = "rgb(117,144,174)";
     private string _background_color = default_background_color;
-    internal string background_color
+    private Gdk.RGBA background_rgba;
+    public string background_color
     {
-        internal get { return _background_color; }
-        internal set
+        get { return _background_color; }
+        set
         {
             Gdk.RGBA color = Gdk.RGBA ();
             if (!color.parse (value))
+            {
                 _background_color = default_background_color;
+                color.parse (default_background_color);
+            }
             else
                 _background_color = color.to_string ();
-
-            try
-            {
-                provider.load_from_data (".game-view { background-color: %s; }".printf (_background_color));
-            }
-            catch (Error e)
-            {
-                warning ("Failed to load CSS data to provider");
-                return;
-            }
+            background_rgba = color;
             queue_draw ();
         }
     }
@@ -87,10 +77,8 @@ private class View : DrawingArea
         init_keyboard ();
         init_mouse ();
 
-        cs = get_style_context ();
-        provider = new CssProvider ();
-        cs.add_class ("game-view");
-        cs.add_provider (provider, STYLE_PROVIDER_PRIORITY_USER);
+        add_css_class ("game-view");
+        background_color = default_background_color;
 
         set_size_request (MINIMUM_BOARD_SIZE, MINIMUM_BOARD_SIZE);
 
@@ -106,16 +94,17 @@ private class View : DrawingArea
             show_cursor = false;
             keyboard_cursor_x = -1;
             keyboard_cursor_y = -1;
-            update_sizes (get_allocated_width (), get_allocated_height ());
+            update_sizes (get_width (), get_height ());
             queue_draw ();
         });
 
         game.board.grid_changed.connect (queue_draw);
-        add_events (Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK);
-        add_events (Gdk.EventMask.KEY_PRESS_MASK | Gdk.EventMask.KEY_RELEASE_MASK);
-
-        set_can_focus (true);
-        grab_focus ();
+        focusable = true;
+        set_draw_func (draw);
+        resize.connect ((width, height) => {
+            update_sizes (width, height);
+            queue_draw ();
+        });
 
         game.current_path_cell_pos_changed.connect (queue_draw);
 
@@ -131,7 +120,7 @@ private class View : DrawingArea
         keyboard_cursor_y = -1;
 
         animation_state = 0;
-        animation_id = -1;
+        animation_id = 0;
     }
 
     private void theme_changed_cb ()
@@ -149,7 +138,7 @@ private class View : DrawingArea
         if (!show_cursor)
         {
             show_cursor = true;
-            queue_draw_area (keyboard_cursor_x * piece_size, keyboard_cursor_y * piece_size, piece_size, piece_size);
+            queue_draw ();
         }
 
         keyboard_cursor_x += x;
@@ -167,14 +156,15 @@ private class View : DrawingArea
         if (keyboard_cursor_x == prev_x && keyboard_cursor_y == prev_y)
             return;
 
-        queue_draw_area (prev_x * piece_size, prev_y * piece_size, piece_size, piece_size);
-        queue_draw_area (keyboard_cursor_x * piece_size, keyboard_cursor_y * piece_size, piece_size, piece_size);
+        queue_draw ();
+        queue_draw ();
     }
 
     private void init_keyboard ()
     {
-        key_controller = new Gtk.EventControllerKey (this);
+        var key_controller = new Gtk.EventControllerKey ();
         key_controller.key_pressed.connect (on_key_pressed);
+        add_controller (key_controller);
     }
 
     private inline bool on_key_pressed (Gtk.EventControllerKey _key_controller, uint keyval, uint keycode, Gdk.ModifierType state)
@@ -249,10 +239,10 @@ private class View : DrawingArea
         /* if selected cell is not empty, set start */
         if (game.board.get_piece (cell_y, cell_x) != null)
         {
-            if (animation_id != -1)
+            if (animation_id != 0)
             {
                 Source.remove (animation_id);
-                animation_id = -1;
+                animation_id = 0;
             }
 
             if (start_x == cell_x && start_y == cell_y)
@@ -288,31 +278,36 @@ private class View : DrawingArea
             start_x = -1;
             start_y = -1;
 
-            if (animation_id != -1)
+            if (animation_id != 0)
             {
                 Source.remove (animation_id);
-                animation_id = -1;
+                animation_id = 0;
             }
         }
     }
 
     private void init_mouse ()
     {
-        click_controller = new GestureMultiPress (this);    // only reacts to Gdk.BUTTON_PRIMARY
+        var click_controller = new GestureClick ();     // only reacts to Gdk.BUTTON_PRIMARY
         click_controller.pressed.connect (on_click);
+        add_controller (click_controller);
     }
 
-    private inline void on_click (GestureMultiPress _click_controller, int n_press, double event_x, double event_y)
+    private inline void on_click (GestureClick _click_controller, int n_press, double event_x, double event_y)
     {
-        if (game == null || game.animating)
+        if (game == null || game.animating || piece_size <= 0)
             return;
+
+        grab_focus ();
 
         if (show_cursor)
         {
             show_cursor = false;
-            queue_draw_area (keyboard_cursor_x * piece_size, keyboard_cursor_y * piece_size, piece_size, piece_size);
+            queue_draw ();
         }
 
+        if (event_x < 0 || event_y < 0)
+            return;
         cell_x = (int)event_x / piece_size;
         cell_y = (int)event_y / piece_size;
 
@@ -334,22 +329,16 @@ private class View : DrawingArea
         board_rectangle.height = piece_size * game.n_rows;
     }
 
-    protected override bool configure_event (Gdk.EventConfigure event)
-    {
-        update_sizes (event.width, event.height);
-        queue_draw ();
-
-        return true;
-    }
-
     private void fill_background (Cairo.Context cr)
     {
-        cs.render_background (cr, board_rectangle.x, board_rectangle.y, board_rectangle.width, board_rectangle.height);
+        Gdk.cairo_set_source_rgba (cr, background_rgba);
+        cr.rectangle (board_rectangle.x, board_rectangle.y, board_rectangle.width + 1, board_rectangle.height + 1);
+        cr.fill ();
     }
 
     private void draw_gridlines (Cairo.Context cr)
     {
-        Gdk.RGBA grid_color = cs.get_color (cs.get_state ());
+        Gdk.RGBA grid_color = get_color ();
         Gdk.cairo_set_source_rgba (cr, grid_color);
         cr.set_line_width (1.0);
 
@@ -378,7 +367,7 @@ private class View : DrawingArea
     {
         if (show_cursor)
         {
-            Gdk.RGBA grid_color = cs.get_color (cs.get_state ());
+            Gdk.RGBA grid_color = get_color ();
             Gdk.cairo_set_source_rgba (cr, grid_color);
             cr.set_line_width (2.0);
 
@@ -425,17 +414,15 @@ private class View : DrawingArea
         }
     }
 
-    protected override bool draw (Cairo.Context cr)
+    private void draw (DrawingArea area, Cairo.Context cr, int width, int height)
     {
-        if (theme == null)
-            return false;
+        if (theme == null || piece_size <= 0)
+            return;
 
         fill_background (cr);
         draw_gridlines (cr);
         draw_shapes (cr);
         draw_cursor_box (cr);
         draw_path (cr);
-
-        return true;
     }
 }

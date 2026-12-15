@@ -21,7 +21,7 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-private class FiveOrMoreApp: Gtk.Application
+private class FiveOrMoreApp: Adw.Application
 {
     /* Translators: name of the application, as displayed in the About dialog, some window managers, etc. */
     private const string PROGRAM_NAME = _("Five or More");
@@ -47,8 +47,7 @@ private class FiveOrMoreApp: Gtk.Application
         Intl.textdomain (GETTEXT_PACKAGE);
 
         Environment.set_application_name (PROGRAM_NAME);
-        Environment.set_prgname ("org.gnome.five-or-more");
-        Gtk.Window.set_default_icon_name ("org.gnome.five-or-more");
+        Environment.set_prgname (APP_ID);
 
         FiveOrMoreApp app = new FiveOrMoreApp ();
         return app.run (args);
@@ -56,25 +55,29 @@ private class FiveOrMoreApp: Gtk.Application
 
     private FiveOrMoreApp ()
     {
-        Object (application_id: "org.gnome.five-or-more", flags: ApplicationFlags.FLAGS_NONE);
+        Object (application_id: APP_ID,
+                flags: ApplicationFlags.DEFAULT_FLAGS,
+                resource_base_path: RESOURCE_PATH);
     }
 
     protected override void startup ()
     {
         base.startup ();
 
+        Gtk.Window.set_default_icon_name (APP_ID);
+
         add_action_entries (action_entries, this);
-        set_accels_for_action ("win.new-game",  { "<Primary>n"  });
-        set_accels_for_action ("app.quit",      { "<Primary>q"  });
+        set_accels_for_action ("win.new-game",  { "<Control>n"  });
+        set_accels_for_action ("app.quit",      { "<Control>q"  });
         set_accels_for_action ("app.help",      {          "F1" });
+        set_accels_for_action ("app.about",     {   "<Shift>F1" });
     }
 
     protected override void activate ()
     {
         if (window == null)
         {
-            window = new GameWindow ();
-            add_window (window);
+            window = new GameWindow (this);
         }
 
         window.present ();
@@ -82,14 +85,17 @@ private class FiveOrMoreApp: Gtk.Application
 
     private void help_cb ()
     {
-        try
-        {
-            Gtk.show_uri_on_window (window, "help:five-or-more", Gtk.get_current_event_time ());
-        }
-        catch (GLib.Error e)
-        {
-            GLib.warning ("Unable to open help: %s", e.message);
-        }
+        var launcher = new Gtk.UriLauncher ("help:claude-five-or-more");
+        launcher.launch.begin (window, null, (obj, res) => {
+            try
+            {
+                launcher.launch.end (res);
+            }
+            catch (GLib.Error e)
+            {
+                GLib.warning ("Unable to open help: %s", e.message);
+            }
+        });
     }
 
     private void about_cb ()
@@ -99,7 +105,9 @@ private class FiveOrMoreApp: Gtk.Application
             _("Robert Szokovacs <szo@szo.hu>"),
 
             /* Translators: About dialog text, name and email of one of the authors */
-            _("Szabolcs B\xc3\xa1n <shooby@gnome.hu>")
+            _("Szabolcs B\xc3\xa1n <shooby@gnome.hu>"),
+
+            "Sabri Ünal"
         };
 
         string [] artists = {
@@ -125,29 +133,26 @@ private class FiveOrMoreApp: Gtk.Application
         string copyright = _("Copyright © 1997–2008 Free Software Foundation, Inc.") + "\n"
 
         /* Translators: About dialog text, second line of the copyright notice */
-                         + _("Copyright © 2013–2014 Michael Catanzaro");
+                         + _("Copyright © 2013–2014 Michael Catanzaro") + "\n"
+                         + "Copyright © 2026 Sabri Ünal";
 
-        Gtk.show_about_dialog (window,
-                               "program-name", PROGRAM_NAME,
-                               "logo-icon-name", "org.gnome.five-or-more",
-                               "version", VERSION,
-                               /* Translators: About dialog text, describing the application */
-                               "comments", _("GNOME port of the once-popular Color Lines game"),
-                               "copyright", copyright,
-                               "license-type", Gtk.License.GPL_2_0,
-                               "authors", authors,
-                               "artists", artists,
-                               "documenters", documenters,
-                               /* Translators: about dialog text; this string should be replaced by a text crediting yourselves and your translation team, or should be left empty. Do not translate literally! */
-                               "translator-credits", _("translator-credits"),
-                               "website", "https://wiki.gnome.org/Apps/Five%20or%20more");
+        var about = new Adw.AboutDialog ();
+        about.application_name = PROGRAM_NAME;
+        about.application_icon = APP_ID;
+        about.developer_name = "Sabri Ünal";
+        about.version = VERSION;
+        /* Translators: About dialog text, describing the application */
+        about.comments = _("GNOME port of the once-popular Color Lines game");
+        about.copyright = copyright;
+        about.license_type = Gtk.License.GPL_2_0;
+        about.developers = authors;
+        about.artists = artists;
+        about.documenters = documenters;
+        /* Translators: about dialog text; this string should be replaced by a text crediting yourselves and your translation team, or should be left empty. Do not translate literally! */
+        about.translator_credits = _("translator-credits");
+        about.website = "https://github.com/sabriunal/claude-five-or-more";
+        about.issue_url = "https://github.com/sabriunal/claude-five-or-more/issues";
+        about.present (window);
     }
 
-    protected override void shutdown ()
-    {
-        if (window != null)
-            window.on_shutdown ();
-
-        base.shutdown ();
-    }
 }

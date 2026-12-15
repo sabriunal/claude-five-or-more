@@ -1,10 +1,11 @@
 # List of source files containing translatable strings.
 # Please keep this file in alphabetical order.
-data/org.gnome.five-or-more.metainfo.xml.in
-data/org.gnome.five-or-more.desktop.in
-data/org.gnome.five-or-more.gschema.xml
+data/io.github.sabriunal.claude-five-or-more.desktop.in
+data/io.github.sabriunal.claude-five-or-more.gschema.xml
+data/io.github.sabriunal.claude-five-or-more.metainfo.xml.in
 data/ui/five-or-more.ui
-data/ui/help-overlay.ui
+data/ui/shortcuts-dialog.ui
 src/game.vala
 src/main.vala
+src/next-pieces-widget.vala
 src/window.vala

@@ -1,5 +1,5 @@
 # Desktop file
-desktop = 'org.gnome.five-or-more.desktop'
+desktop = application_id + '.desktop'
 desktop_file = i18n.merge_file (
   input: desktop + '.in',
   output: desktop,
@@ -19,29 +19,17 @@ if desktop_file_validate.found()
   )
 endif
 
-# Themes
-foreach file: ['balls.svg', 'shapes.svg', 'tango.svg']
-  install_data (file,
-                install_dir: join_paths(pkgdata_dir, 'themes')
-  )
-endforeach
-
 # Icons
-foreach size: [ '16x16', '22x22', '24x24', '32x32', '48x48', '256x256', '512x512' ]
-    install_data(join_paths('icons', 'hicolor', size, 'org.gnome.five-or-more.png'),
-                 install_dir: join_paths (data_dir, 'icons', 'hicolor', size, 'apps')
-    )
-endforeach
-
-install_data (join_paths ('icons', 'hicolor', 'symbolic', 'org.gnome.five-or-more-symbolic.svg'),
-             install_dir: join_paths (data_dir, 'icons', 'hicolor', 'symbolic', 'apps')
-             )
+install_data (join_paths ('icons', application_id + '.svg'),
+              install_dir: join_paths (data_dir, 'icons', 'hicolor', 'scalable', 'apps'))
+install_data (join_paths ('icons', application_id + '-symbolic.svg'),
+              install_dir: join_paths (data_dir, 'icons', 'hicolor', 'symbolic', 'apps'))
 
 # Make D-Bus activatable
 service_conf = configuration_data ()
 service_conf.set ('bindir', bindir)
 
-service = 'org.gnome.five-or-more.service'
+service = application_id + '.service'
 
 configure_file (
   input: service + '.in',
@@ -52,7 +40,7 @@ configure_file (
 )
 
 # metainfo
-metainfo = 'org.gnome.five-or-more.metainfo.xml'
+metainfo = application_id + '.metainfo.xml'
 metainfo_file = i18n.merge_file (
   input: metainfo + '.in',
   output: metainfo,
@@ -72,15 +60,20 @@ if appstreamcli.found()
 endif
 
 # Gschema
-install_data ('org.gnome.five-or-more.gschema.xml',
+install_data (application_id + '.gschema.xml',
   install_dir: join_paths (data_dir, 'glib-2.0', 'schemas')
 )
+glib_compile_schemas = find_program('glib-compile-schemas', required: false)
+if glib_compile_schemas.found()
+  test('validate-schema', glib_compile_schemas,
+    args: ['--strict', '--dry-run', meson.current_source_dir()])
+endif
 
 # Gresource
-resource_files = files ('org.gnome.five-or-more.gresource.xml')
-resources = gnome.compile_resources ('five-or-more', resource_files)
+resource_files = files (application_id + '.gresource.xml')
+resources = gnome.compile_resources ('claude-five-or-more', resource_files)
 
 # Manpage
 install_man (
-  'five-or-more.6'
+  meson.project_name() + '.6'
 )

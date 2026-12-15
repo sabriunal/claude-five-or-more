@@ -23,11 +23,11 @@
 
 using Gtk;
 
-[GtkTemplate (ui = "/org/gnome/five-or-more/ui/five-or-more.ui")]
-private class GameWindow : ApplicationWindow
+[GtkTemplate (ui = "/io/github/sabriunal/claude-five-or-more/ui/five-or-more.ui")]
+private class GameWindow : Adw.ApplicationWindow
 {
     [GtkChild]
-    private unowned HeaderBar headerbar;
+    private unowned Adw.WindowTitle window_title;
 
     [GtkChild]
     private unowned Box preview_hbox;
@@ -35,14 +35,11 @@ private class GameWindow : ApplicationWindow
     [GtkChild]
     private unowned Games.GridFrame grid_frame;
 
-    private GLib.Settings settings = new GLib.Settings ("org.gnome.five-or-more");
-    private bool window_tiled;
-    private bool window_maximized;
-    private int window_width;
-    private int window_height;
+    private GLib.Settings settings = new GLib.Settings (APP_ID);
 
     private Game? game = null;
     private ThemeRenderer? theme = null;
+    private View game_view;
 
     private string[] status = {
         /* Translators: subtitle of the headerbar, at the application start */
@@ -70,6 +67,17 @@ private class GameWindow : ApplicationWindow
         { "scores",         show_scores        }
     };
 
+    class construct
+    {
+        /* the template uses this type */
+        typeof (Games.GridFrame).ensure ();
+    }
+
+    internal GameWindow (Gtk.Application application)
+    {
+        Object (application: application);
+    }
+
     construct
     {
         add_action_entries (win_actions, this);
@@ -89,23 +97,21 @@ private class GameWindow : ApplicationWindow
         switch (board_size)
         {
             case 1: board_size_string = "small";    break;
-            case 2: board_size_string = "medium";   break;
             case 3: board_size_string = "large";    break;
-            default: assert_not_reached ();
+            default: board_size_string = "medium"; board_size = 2; break;
         }
         ((SimpleAction) board_size_action).set_state (board_size_string);
 
         game = new Game (board_size);
         theme = new ThemeRenderer (settings);
 
-        set_default_size (settings.get_int ("window-width"), settings.get_int ("window-height"));
-        if (settings.get_boolean ("window-is-maximized"))
-            maximize ();
+        /* window state */
+        settings.bind ("window-width",        this, "default-width",  SettingsBindFlags.DEFAULT);
+        settings.bind ("window-height",       this, "default-height", SettingsBindFlags.DEFAULT);
+        settings.bind ("window-is-maximized", this, "maximized",      SettingsBindFlags.DEFAULT);
 
         NextPiecesWidget next_pieces_widget = new NextPiecesWidget (settings, game, theme);
-        preview_hbox.pack_start (next_pieces_widget);
-        next_pieces_widget.realize ();
-        next_pieces_widget.show ();
+        preview_hbox.append (next_pieces_widget);
 
         grid_frame.set (game.n_cols, game.n_rows);
         game.board.board_changed.connect (() => { grid_frame.set (game.n_cols, game.n_rows); });
@@ -113,53 +119,24 @@ private class GameWindow : ApplicationWindow
         game.notify["status-message"].connect ((s, p) => { set_status_message (status[game.status_message].printf(game.score)); });
         set_status_message (status[game.status_message]);
 
-        View game_view = new View (game, theme);
+        game_view = new View (game, theme);
         SimpleAction reset_background_action = (SimpleAction) lookup_action ("reset-bg");
         game_view.notify ["background-color"].connect (() => { reset_background_action.set_enabled (game_view.background_color != View.default_background_color); });
         settings.bind (FiveOrMoreApp.KEY_BACKGROUND_COLOR, game_view, "background-color", SettingsBindFlags.DEFAULT);
-        grid_frame.add (game_view);
-        game_view.show ();
-
-        grid_frame.show ();
+        grid_frame.child = game_view;
 
         init_scores_dialog ();
     }
 
-    protected override bool window_state_event (Gdk.EventWindowState event)
+    public override void map ()
     {
-        base.window_state_event (event);
-
-        if ((event.changed_mask & Gdk.WindowState.MAXIMIZED) != 0)
-            window_maximized = (event.new_window_state & Gdk.WindowState.MAXIMIZED) != 0;
-
-        if ((event.changed_mask & Gdk.WindowState.TILED) != 0)
-            window_tiled = (event.new_window_state & Gdk.WindowState.TILED) != 0;
-
-        return false;
-    }
-
-    protected override void size_allocate (Allocation allocation)
-    {
-        base.size_allocate (allocation);
-
-        if (window_maximized || window_tiled)
-            return;
-
-        get_size (out window_width, out window_height);
-    }
-
-    internal inline void on_shutdown ()
-    {
-        settings.delay ();
-        settings.set_int ("window-width", window_width);
-        settings.set_int ("window-height", window_height);
-        settings.set_boolean ("window-is-maximized", window_maximized);
-        settings.apply ();
+        base.map ();
+        game_view.grab_focus ();
     }
 
     private void set_status_message (string? message)
     {
-        headerbar.set_subtitle (message);
+        window_title.subtitle = message ?? "";
     }
 
     /*\
@@ -170,15 +147,13 @@ private class GameWindow : ApplicationWindow
 
     private inline void init_scores_dialog ()
     {
-        var importer = new Games.Scores.DirectoryImporter ();
-        highscores = new Games.Scores.Context.with_importer_and_icon_name ("five-or-more",
-                                                                           /* Translators: text in the Scores dialog, introducing the combobox */
-                                                                           _("Board Size: "),
-                                                                           this,
-                                                                           create_category_from_key,
-                                                                           Games.Scores.Style.POINTS_GREATER_IS_BETTER,
-                                                                           importer,
-                                                                           "org.gnome.five-or-more");
+        highscores = new Games.Scores.Context ("claude-five-or-more",
+                                               /* Translators: text in the Scores dialog, introducing the combobox */
+                                               _("Board Size: "),
+                                               this,
+                                               create_category_from_key,
+                                               Games.Scores.Style.POINTS_GREATER_IS_BETTER,
+                                               APP_ID);
         game.game_over.connect (score_cb);
     }
 
@@ -186,11 +161,23 @@ private class GameWindow : ApplicationWindow
     {
         string name = category_name_from_key (game.score_current_category);
         var current_category = new Games.Scores.Category (game.score_current_category, name);
-        highscores.add_score.begin (game.score,
-                                    current_category,
-                                    new Cancellable ());
-
-        show_scores ();
+        highscores.add_score_full.begin (game.score,
+                                         current_category,
+                                         () => { game.new_game (settings.get_int (FiveOrMoreApp.KEY_SIZE)); },
+                                         () => { close (); },
+                                         null,
+                                         (obj, res) => {
+            try
+            {
+                /* the dialog is only shown for high scores; show the scores anyway */
+                if (!highscores.add_score_full.end (res))
+                    show_scores ();
+            }
+            catch (Error e)
+            {
+                warning ("Failed to add score: %s", e.message);
+            }
+        });
     }
 
     private inline Games.Scores.Category? create_category_from_key (string key)
@@ -209,30 +196,35 @@ private class GameWindow : ApplicationWindow
 
     private inline void show_scores (/* SimpleAction action, Variant? parameter */)
     {
-        highscores.run_dialog ();
+        highscores.present_dialog ();
     }
 
     /*\
     * * Appearance actions
     \*/
 
-    private inline void change_background ()
+    private void change_background ()
     {
-        string old_color_string = settings.get_string (FiveOrMoreApp.KEY_BACKGROUND_COLOR);
+        Gdk.RGBA initial_color = Gdk.RGBA ();
+        if (!initial_color.parse (settings.get_string (FiveOrMoreApp.KEY_BACKGROUND_COLOR)))
+            initial_color.parse (View.default_background_color);
+
+        var dialog = new ColorDialog ();
         /* Translators: title of the ColorChooser dialog that appears from the hamburger menu > "Appearance" submenu > "Background" section > "Select color" entry */
-        ColorChooserDialog dialog = new ColorChooserDialog (_("Background color"), this);
-        if (!dialog.rgba.parse (old_color_string))
-            return;
-        dialog.notify ["rgba"].connect ((dialog, param) => {
-                var color = ((ColorChooserDialog) dialog).get_rgba ();
+        dialog.title = _("Background color");
+        dialog.with_alpha = false;
+        dialog.choose_rgba.begin (this, initial_color, null, (obj, res) => {
+            try
+            {
+                Gdk.RGBA color = dialog.choose_rgba.end (res);
                 if (!settings.set_string (FiveOrMoreApp.KEY_BACKGROUND_COLOR, color.to_string ()))
                     warning ("Failed to set color: %s", color.to_string ());
-            });
-        var result = dialog.run ();
-        dialog.destroy ();
-        if (result == ResponseType.OK)
-            return;
-        settings.set_string (FiveOrMoreApp.KEY_BACKGROUND_COLOR, old_color_string);
+            }
+            catch (Error e)
+            {
+                /* the user cancelled the dialog */
+            }
+        });
     }
 
     private inline void reset_background ()
@@ -265,30 +257,32 @@ private class GameWindow : ApplicationWindow
         settings.set_int (FiveOrMoreApp.KEY_SIZE, size);
     }
 
-    private inline void new_game (/* SimpleAction action, Variant? parameter */)
+    private void new_game (/* SimpleAction action, Variant? parameter */)
     {
         int size = settings.get_int (FiveOrMoreApp.KEY_SIZE);
         int n_rows = Game.game_difficulty[size].n_rows;
         int n_cols = Game.game_difficulty[size].n_cols;
-        if (game.score > 0 && !game.is_game_over) {
-            var flags = DialogFlags.DESTROY_WITH_PARENT;
-            var restart_game_dialog = new MessageDialog (this,
-                                                         flags,
-                                                         MessageType.WARNING,
-                                                         ButtonsType.NONE,
-                                                         /* Translators: text of a dialog that appears when the user starts a new game while the score is not null */
-                                                         _("Are you sure you want to start a new %u × %u game?").printf (n_rows, n_cols));
+        if (game.score > 0 && !game.is_game_over)
+        {
+            var dialog = new Adw.AlertDialog (
+                /* Translators: text of a dialog that appears when the user starts a new game while the score is not null */
+                _("Are you sure you want to start a new %u × %u game?").printf (n_rows, n_cols),
+                null);
 
             /* Translators: button of a dialog that appears when the user starts a new game while the score is not null; the other answer is "_Restart" */
-            restart_game_dialog.add_buttons (_("_Cancel"), ResponseType.CANCEL,
+            dialog.add_response ("cancel", _("_Cancel"));
 
             /* Translators: button of a dialog that appears when the user starts a new game while the score is not null; the other answer is "_Cancel" */
-                                             _("_Restart"), ResponseType.OK);
+            dialog.add_response ("restart", _("_Restart"));
+            dialog.set_response_appearance ("restart", Adw.ResponseAppearance.DESTRUCTIVE);
+            dialog.default_response = "restart";
+            dialog.close_response = "cancel";
 
-            var result = restart_game_dialog.run ();
-            restart_game_dialog.destroy ();
-            if (result != ResponseType.OK)
-                return;
+            dialog.choose.begin (this, null, (obj, res) => {
+                if (dialog.choose.end (res) == "restart")
+                    game.new_game (size);
+            });
+            return;
         }
         game.new_game (size);
     }

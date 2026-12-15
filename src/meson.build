@@ -18,6 +18,7 @@ five_or_more_deps = [
   gee_dep,
   gio_dep,
   gtk_dep,
+  adw_dep,
   libgnome_games_support_dep,
   librsvg_dep,
   libmath_dep,
@@ -27,7 +28,7 @@ five_or_more_vala_args = [
   '--gresources', resource_files,
 ]
 
-executable('five-or-more', five_or_more_sources,
+executable(meson.project_name(), five_or_more_sources,
   dependencies: five_or_more_deps,
   vala_args: five_or_more_vala_args,
   install: true,

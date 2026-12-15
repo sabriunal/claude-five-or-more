@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This file is part of Five-or-More
+
+  Five-or-More is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Five-or-More is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with Five-or-More.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<interface domain="claude-five-or-more">
+  <requires lib="libadwaita" version="1.8"/>
+  <object class="AdwShortcutsDialog" id="shortcuts_dialog">
+    <child>
+      <object class="AdwShortcutsSection">
+        <!-- Translators: title of a section in the Keyboard Shortcuts dialog -->
+        <property name="title" translatable="yes" context="shortcut window">New game</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "New game" -->
+            <property name="title" translatable="yes" context="shortcut window">Start a new game</property>
+            <property name="accelerator">&lt;Control&gt;n</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <!-- Translators: title of a section in the Keyboard Shortcuts dialog -->
+        <property name="title" translatable="yes" context="shortcut window">Play with keyboard</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Play with keyboard" -->
+            <property name="title" translatable="yes" context="shortcut window">Move keyboard cursor</property>
+            <property name="accelerator">Left Up Right Down</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Play with keyboard" -->
+            <property name="title" translatable="yes" context="shortcut window">Select or drop tile</property>
+            <property name="accelerator">Return space</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <!-- Translators: title of a section in the Keyboard Shortcuts dialog -->
+        <property name="title" translatable="yes" context="shortcut window">Generic</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Generic" -->
+            <property name="title" translatable="yes" context="shortcut window">Toggle main menu</property>
+            <property name="accelerator">F10</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Generic" -->
+            <property name="title" translatable="yes" context="shortcut window">Keyboard shortcuts</property>
+            <property name="accelerator">&lt;Control&gt;question</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Generic" -->
+            <property name="title" translatable="yes" context="shortcut window">Help</property>
+            <property name="accelerator">F1</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Generic" -->
+            <property name="title" translatable="yes" context="shortcut window">About</property>
+            <property name="accelerator">&lt;Shift&gt;F1</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <!-- Translators: in the Keyboard Shortcuts dialog, section "Generic" -->
+            <property name="title" translatable="yes" context="shortcut window">Quit</property>
+            <property name="accelerator">&lt;Control&gt;q</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

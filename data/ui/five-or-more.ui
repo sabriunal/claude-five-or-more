@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<interface>
-  <!-- interface-requires gtk+ 3.10 -->
+<interface domain="claude-five-or-more">
+  <requires lib="gtk" version="4.18"/>
+  <requires lib="libadwaita" version="1.8"/>
   <menu id="primary-menu">
     <section>
       <item>
@@ -89,13 +90,12 @@
       <item>
         <!-- Translators: entry of the hamburger menu (with a mnemonic that appears when pressing Alt); displays Keyboard Shortcuts dialog -->
         <attribute name="label" translatable="yes">_Keyboard Shortcuts</attribute>
-        <attribute name="action">win.show-help-overlay</attribute>
+        <attribute name="action">app.shortcuts</attribute>
       </item>
       <item>
         <!-- Translators: entry of the hamburger menu (with a mnemonic that appears when pressing Alt); opens the help of the application -->
         <attribute name="label" translatable="yes">_Help</attribute>
         <attribute name="action">app.help</attribute>
-        <attribute name="accel">F1</attribute>
       </item>
       <item>
         <!-- Translators: entry of the hamburger menu (with a mnemonic that appears when pressing Alt); opens the About dialog -->
@@ -104,70 +104,64 @@
       </item>
     </section>
   </menu>
-  <object class="GtkAccelGroup" id="accelgroup"/>
-  <template class="GameWindow" parent="GtkApplicationWindow">
-    <property name="can_focus">False</property>
-    <property name="default_width">320</property>
-    <property name="default_height">400</property>
-    <property name="icon_name">five-or-more</property>
-    <property name="border-width">18</property>
-    <accel-groups>
-      <group name="accelgroup"/>
-    </accel-groups>
-    <child type="titlebar">
-      <object class="GtkHeaderBar" id="headerbar">
-        <property name="visible">True</property>
-        <property name="can_focus">False</property>
-        <property name="show_close_button">True</property>
-        <!-- Translators: name of the application, as displayed in the window manager -->
-        <property name="title" translatable="yes">Five or More</property>
-        <child>
-          <object class="GtkBox" id="preview_hbox">
-            <property name="visible">True</property>
-            <property name="can_focus">False</property>
-            <property name="border_width">12</property>
-            <property name="orientation">horizontal</property>
-            <child>
-              <object class="GtkLabel" id="labelNext">
-                <property name="visible">True</property>
-                <property name="ellipsize">PANGO_ELLIPSIZE_END</property>
-                <property name="can_focus">False</property>
-                <!-- Translators: label displayed in the headerbar, introducing the next balls to be added to the board -->
-                <property name="label" translatable="yes">Next:</property>
-                <attributes>
-                  <attribute name="weight" value="bold"/>
-                </attributes>
-              </object>
-              <packing>
-                <property name="pack_type">start</property>
-              </packing>
-            </child>
-          </object>
-        </child>
-        <child>
-          <object class="GtkMenuButton">
-            <property name="visible">True</property>
-            <property name="can_focus">True</property>
-            <property name="menu_model">primary-menu</property>
-            <accelerator key="F10" signal="activate"/>
-            <child>
-              <object class="GtkImage" id="primary-menu-button-image">
-                <property name="visible">True</property>
-                <property name="icon_size">1</property>
-                <property name="icon_name">open-menu-symbolic</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="pack_type">end</property>
-          </packing>
-        </child>
-      </object>
-    </child>
+  <template class="GameWindow" parent="AdwApplicationWindow">
+    <property name="width-request">360</property>
+    <property name="height-request">360</property>
+    <!-- Translators: name of the application, as displayed in the window manager -->
+    <property name="title" translatable="yes">Five or More</property>
     <child>
-      <object class="GamesGridFrame" id="grid_frame">
-        <property name="visible">True</property>
+      <object class="AdwBreakpoint">
+        <condition>max-width: 520sp</condition>
+        <setter object="labelNext" property="visible">False</setter>
       </object>
     </child>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar" id="headerbar">
+            <property name="title-widget">
+              <object class="AdwWindowTitle" id="window_title">
+                <property name="title" bind-source="GameWindow" bind-property="title" bind-flags="sync-create"/>
+              </object>
+            </property>
+            <child type="start">
+              <object class="GtkBox" id="preview_hbox">
+                <property name="spacing">6</property>
+                <property name="margin-start">6</property>
+                <child>
+                  <object class="GtkLabel" id="labelNext">
+                    <property name="ellipsize">end</property>
+                    <!-- Translators: label displayed in the headerbar, introducing the next balls to be added to the board -->
+                    <property name="label" translatable="yes">Next:</property>
+                    <style>
+                      <class name="heading"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="menu-model">primary-menu</property>
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="primary">True</property>
+                <!-- Translators: tooltip of the main menu button -->
+                <property name="tooltip-text" translatable="yes">Main Menu</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GamesGridFrame" id="grid_frame">
+            <property name="margin-start">18</property>
+            <property name="margin-end">18</property>
+            <property name="margin-top">12</property>
+            <property name="margin-bottom">18</property>
+            <property name="hexpand">True</property>
+            <property name="vexpand">True</property>
+          </object>
+        </property>
+      </object>
+    </property>
   </template>
 </interface>

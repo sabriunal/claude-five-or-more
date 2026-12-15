@@ -1,3 +1,16 @@
+49.0 - December 16, 2026
+========================
+
+Unofficial GTK 4 port, with a new application ID
+(io.github.sabriunal.claude-five-or-more).
+
+- Port to GTK 4 and libadwaita (header bar with breakpoint, About,
+  Shortcuts, alert and color dialogs)
+- Use libgnome-games-support 3, bundled as a subproject
+- Themes are loaded from GResource and rendered at the display scale
+- Window size is saved through GSettings bindings
+- New scalable application icon
+
 48.1 - 15 April, 2025
 ======================
 

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="bR" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#f66151"/><stop offset="0.55" stop-color="#e01b24"/><stop offset="1" stop-color="#a51d2d"/></radialGradient>
+<radialGradient id="bG" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#8ff0a4"/><stop offset="0.55" stop-color="#2ec27e"/><stop offset="1" stop-color="#26a269"/></radialGradient>
+<radialGradient id="bY" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#f9f06b"/><stop offset="0.55" stop-color="#f6d32d"/><stop offset="1" stop-color="#e5a50a"/></radialGradient>
+<radialGradient id="bP" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#dc8add"/><stop offset="0.55" stop-color="#9141ac"/><stop offset="1" stop-color="#613583"/></radialGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa6c8"/><stop offset="1" stop-color="#7590ae"/></linearGradient>
+</defs>
+<rect x="10" y="16" width="108" height="104" rx="12" fill="#3c5878"/>
+<rect x="10" y="12" width="108" height="104" rx="12" fill="url(#bd)"/>
+<path d="M 34 16 V 116" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 14 36 H 114" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 54 16 V 116" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 14 56 H 114" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 74 16 V 116" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 14 76 H 114" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 94 16 V 116" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<path d="M 14 96 H 114" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1"/>
+<circle cx="24.0" cy="107.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="24.0" cy="106.0" r="8.3" fill="url(#bR)"/>
+<circle cx="44.0" cy="87.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="44.0" cy="86.0" r="8.3" fill="url(#bR)"/>
+<circle cx="64.0" cy="67.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="64.0" cy="66.0" r="8.3" fill="url(#bR)"/>
+<circle cx="84.0" cy="47.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="84.0" cy="46.0" r="8.3" fill="url(#bR)"/>
+<circle cx="104.0" cy="27.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="104.0" cy="26.0" r="8.3" fill="url(#bR)"/>
+<circle cx="24.0" cy="47.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="24.0" cy="46.0" r="8.3" fill="url(#bG)"/>
+<circle cx="84.0" cy="107.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="84.0" cy="106.0" r="8.3" fill="url(#bY)"/>
+<circle cx="104.0" cy="87.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="104.0" cy="86.0" r="8.3" fill="url(#bP)"/>
+<circle cx="44.0" cy="27.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="44.0" cy="26.0" r="8.3" fill="url(#bY)"/>
+<circle cx="104.0" cy="107.2" r="8.3" fill="#000000" fill-opacity="0.2"/>
+<circle cx="104.0" cy="106.0" r="8.3" fill="url(#bG)"/>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/sabriunal/claude-five-or-more">
+    <file preprocess="xml-stripblanks">ui/five-or-more.ui</file>
+    <file preprocess="xml-stripblanks" alias="shortcuts-dialog.ui">ui/shortcuts-dialog.ui</file>
+    <file preprocess="xml-stripblanks" compressed="true">themes/balls.svg</file>
+    <file preprocess="xml-stripblanks" compressed="true">themes/shapes.svg</file>
+    <file preprocess="xml-stripblanks" compressed="true">themes/tango.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/apps/io.github.sabriunal.claude-five-or-more.svg">icons/io.github.sabriunal.claude-five-or-more.svg</file>
+  </gresource>
+</gresources>
