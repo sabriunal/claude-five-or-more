@@ -2,7 +2,7 @@
 
 **WARNING: Do not publish!**
 
-> This is a 100% (Claude Code) port of GNOME Four-in-a-row. Not intended to be published on any software store. 
+> This is a 100% (Claude Code) port of GNOME Five or More. Not intended to be published on any software store. 
 
 ![Screenshot](https://raw.githubusercontent.com/sabriunal/claude-five-or-more/c97597032fc2840afd928030a161c3643b7bb2be/data/screenshot.png)
 
