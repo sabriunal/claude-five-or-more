@@ -4,7 +4,7 @@
 
 > This is a 100% (Claude Code) port of GNOME Four-in-a-row. Not intended to be published on any software store. 
 
-![Screenshot](https://raw.githubusercontent.com/sabriunal/claude-four-in-a-row/0779913b8daafc3e05fbdc5fd71bfd7d7fa12779/data/screenshot.png)
+![Screenshot](https://raw.githubusercontent.com/sabriunal/claude-five-or-more/c97597032fc2840afd928030a161c3643b7bb2be/data/screenshot.png)
 
 ---
 
