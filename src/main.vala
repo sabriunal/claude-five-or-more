@@ -85,17 +85,23 @@ private class FiveOrMoreApp: Adw.Application
 
     private void help_cb ()
     {
-        var launcher = new Gtk.UriLauncher ("help:claude-five-or-more");
-        launcher.launch.begin (window, null, (obj, res) => {
-            try
-            {
-                launcher.launch.end (res);
-            }
-            catch (GLib.Error e)
-            {
-                GLib.warning ("Unable to open help: %s", e.message);
-            }
-        });
+        /* The help: URI is handled by the desktop, out of the Flatpak sandbox: other desktops than GNOME
+         * (KDE for example) do not open it, and even Yelp cannot see the help installed in the sandbox.
+         * The GNOME runtime ships Yelp, so start it from inside, where the help is installed. */
+        string? yelp = Environment.find_program_in_path ("yelp");
+        if (yelp == null)
+        {
+            GLib.warning ("Failed to show help: Yelp is not installed");
+            return;
+        }
+        try
+        {
+            new Subprocess.newv ({ (!) yelp, "help:claude-five-or-more" }, SubprocessFlags.NONE);
+        }
+        catch (Error e)
+        {
+            GLib.warning ("Failed to show help: %s", e.message);
+        }
     }
 
     private void about_cb ()
